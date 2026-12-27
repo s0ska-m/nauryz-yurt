@@ -1,0 +1,150 @@
+---
+import Layout from '../layouts/Layout.astro';
+import QuoteCalculator from './QuoteCalculator.astro';
+import { WOODEN_YURTS, type Lang, type YurtModel } from '../data/catalog';
+import { getRoutes } from '../data/i18n';
+import { getWhatsAppUrl, SITE } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  model: YurtModel;
+}
+
+const { lang, model } = Astro.props;
+const routes = getRoutes(lang);
+const ruPath = `/${model.ruSlug}`;
+const kzPath = `/kz/${model.kzSlug}`;
+
+const title =
+  lang === 'ru'
+    ? `Деревянная юрта ${model.kanatLabel.ru} (${model.diameterM}) — купить в Казахстане | ${SITE.brandName}`
+    : `${model.kanatLabel.kz} ағаш киіз үй (${model.diameterM}) — Қазақстанда сатып алу | ${SITE.brandName}`;
+
+const description =
+  lang === 'ru'
+    ? `Традиционная деревянная юрта ${model.kanatLabel.ru}: диаметр ${model.diameterM}, площадь ${model.areaSqm}, вместимость ${model.guests.ru}. Натуральный овечий киіз, договор и ЭСФ, доставка по РК.`
+    : `${model.kanatLabel.kz} дәстүрлі ағаш киіз үй: диаметрі ${model.diameterM}, ауданы ${model.areaSqm}, сыйымдылығы ${model.guests.kz}. Табиғи қой киізі, шарт және ЭШФ, ҚР бойынша жеткізу.`;
+
+const waMsg =
+  lang === 'ru'
+    ? `Здравствуйте! Интересует деревянная юрта ${model.kanatLabel.ru} (${model.diameterM}). Пришлите, пожалуйста, стоимость и КП.`
+    : `Сәлеметсіз бе! ${model.kanatLabel.kz} (${model.diameterM}) ағаш киіз үйі қызықтырады. Бағасы мен КҰ жібересіз бе?`;
+
+const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: lang === 'ru' ? `Деревянная юрта ${model.kanatLabel.ru}` : `${model.kanatLabel.kz} ағаш киіз үй`,
+  description: model.shortDesc[lang],
+  image: `${SITE.domain}${model.image}`,
+  brand: {
+    '@type': 'Brand',
+    name: SITE.brandName,
+  },
+};
+
+const otherModels = WOODEN_YURTS.filter((m) => m.hasDedicatedPage && m.id !== model.id);
+---
+
+<Layout
+  lang={lang}
+  title={title}
+  description={description}
+  ruPath={ruPath}
+  kzPath={kzPath}
+  ogImage={model.image}
+  schema={productSchema}
+>
+  <section class="py-10 md:py-14">
+    <div class="container-page">
+      <nav class="text-sm text-muted mb-5">
+        <a href={routes.home} class="hover:text-forest">{lang === 'ru' ? 'Главная' : 'Басты бет'}</a>
+        <span class="mx-2">/</span>
+        <a href={routes.wooden} class="hover:text-forest">
+          {lang === 'ru' ? 'Деревянные юрты' : 'Ағаш киіз үйлер'}
+        </a>
+        <span class="mx-2">/</span>
+        <span class="text-ink font-medium">{model.kanatLabel[lang]}</span>
+      </nav>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-6">
+          <img
+            src={model.image}
+            alt={`${lang === 'ru' ? 'Деревянная юрта' : 'Ағаш киіз үй'} ${model.kanatLabel[lang]}`}
+            class="w-full aspect-[4/3] object-cover rounded-2xl border border-border-warm"
+          />
+        </div>
+
+        <div class="lg:col-span-6">
+          <p class="text-xs font-bold uppercase tracking-widest text-gold mb-2">
+            {lang === 'ru' ? 'Деревянная юрта · В наличии и под заказ' : 'Ағаш киіз үй · Қоймада бар және тапсырыспен'}
+          </p>
+          <h1 class="text-3xl md:text-4xl font-bold">
+            {lang === 'ru' ? `Деревянная юрта ${model.kanatLabel.ru}` : `${model.kanatLabel.kz} ағаш киіз үй`}
+          </h1>
+          <p class="mt-3 text-base text-muted leading-relaxed">{model.shortDesc[lang]}</p>
+
+          <dl class="mt-6 grid grid-cols-2 gap-3 rounded-xl border border-border-warm bg-white p-4 text-sm">
+            <div>
+              <dt class="text-xs text-muted">{lang === 'ru' ? 'Диаметр' : 'Диаметрі'}</dt>
+              <dd class="font-bold text-forest text-base">{model.diameterM}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-muted">{lang === 'ru' ? 'Площадь' : 'Ауданы'}</dt>
+              <dd class="font-bold text-forest text-base">{model.areaSqm}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-muted">{lang === 'ru' ? 'Вместимость' : 'Сыйымдылығы'}</dt>
+              <dd class="font-bold text-forest text-base">{model.guests[lang]}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-muted">{lang === 'ru' ? 'Время сборки' : 'Құрастыру уақыты'}</dt>
+              <dd class="font-bold text-forest text-base">{model.setupTime[lang]}</dd>
+            </div>
+          </dl>
+
+          <ul class="mt-5 space-y-2 text-[15px] text-ink">
+            <li><strong>{lang === 'ru' ? 'Каркас:' : 'Қаңқасы:'}</strong> {model.frame[lang]}</li>
+            <li><strong>{lang === 'ru' ? 'Покрытие:' : 'Жабыны:'}</strong> {model.cover[lang]}</li>
+            <li><strong>{lang === 'ru' ? 'Для кого:' : 'Кімдерге:'}</strong> {model.b2bNote[lang]}</li>
+          </ul>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a
+              href={getWhatsAppUrl(waMsg)}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center rounded-lg bg-forest px-5 py-3.5 text-[15px] font-semibold text-white hover:bg-forest-hover transition-colors"
+            >
+              {lang === 'ru' ? 'Узнать стоимость и получить КП' : 'Бағасын білу және КҰ алу'}
+            </a>
+            <a
+              href={`tel:${SITE.phoneHref}`}
+              class="inline-flex items-center justify-center rounded-lg border border-border-warm bg-white px-5 py-3.5 text-[15px] font-semibold text-forest hover:bg-cream-deep/60 transition-colors"
+            >
+              {SITE.phoneDisplay}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-8 border-t border-border-warm">
+        <p class="text-sm font-semibold text-muted mb-3">
+          {lang === 'ru' ? 'Другие размеры деревянных юрт:' : 'Ағаш киіз үйлердің басқа өлшемдері:'}
+        </p>
+        <div class="flex flex-wrap gap-2.5">
+          {otherModels.map((m) => (
+            <a
+              href={lang === 'ru' ? `/${m.ruSlug}` : `/kz/${m.kzSlug}`}
+              class="rounded-lg border border-border-warm bg-white px-4 py-2 text-sm font-semibold text-forest hover:border-forest"
+            >
+              {m.kanatLabel[lang]} ({m.diameterM})
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <QuoteCalculator lang={lang} defaultSize={String(model.kanat)} />
+</Layout>

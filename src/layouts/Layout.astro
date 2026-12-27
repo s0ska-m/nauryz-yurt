@@ -1,0 +1,246 @@
+---
+import '../styles/global.css';
+import { SITE, getWhatsAppUrl } from '../data/site';
+import { UI, getRoutes } from '../data/i18n';
+import { CITIES } from '../data/cities';
+import type { Lang } from '../data/catalog';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  ruPath: string;
+  kzPath: string;
+  ogImage?: string;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  lang,
+  title,
+  description,
+  ruPath,
+  kzPath,
+  ogImage = '/images/hero-wooden-yurt.jpg',
+  schema,
+} = Astro.props;
+
+const t = UI[lang];
+const routes = getRoutes(lang);
+const currentPath = lang === 'ru' ? ruPath : kzPath;
+const canonicalUrl = `${SITE.domain}${currentPath === '/' ? '' : currentPath}`;
+const ruUrl = `${SITE.domain}${ruPath === '/' ? '' : ruPath}`;
+const kzUrl = `${SITE.domain}${kzPath}`;
+const htmlLang = lang === 'ru' ? 'ru-KZ' : 'kk-KZ';
+
+const waDefaultMsg =
+  lang === 'ru'
+    ? 'Здравствуйте! Интересует деревянная юрта от Nauryz Yurt. Подскажите по наличию и стоимости.'
+    : 'Сәлеметсіз бе! Nauryz Yurt ағаш киіз үйі қызықтырады. Қолжетімділігі мен бағасын айтып бересіз бе?';
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE.brandName,
+  url: SITE.domain,
+  logo: `${SITE.domain}/images/hero-wooden-yurt.jpg`,
+  telephone: SITE.phoneHref,
+  email: SITE.email,
+  sameAs: [SITE.instagramUrl],
+  areaServed: {
+    '@type': 'Country',
+    name: 'Kazakhstan',
+  },
+};
+
+const schemas = schema
+  ? Array.isArray(schema)
+    ? [orgSchema, ...schema]
+    : [orgSchema, schema]
+  : [orgSchema];
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="ru-KZ" href={ruUrl} />
+    <link rel="alternate" hreflang="kk-KZ" href={kzUrl} />
+    <link rel="alternate" hreflang="x-default" href={ruUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.brandName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`${SITE.domain}${ogImage}`} />
+    <meta property="og:locale" content={lang === 'ru' ? 'ru_KZ' : 'kk_KZ'} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    {schemas.map((s) => (
+      <script type="application/ld+json" set:html={JSON.stringify(s)} />
+    ))}
+  </head>
+
+  <body class="min-h-screen flex flex-col bg-cream text-ink">
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-border-warm">
+      <div class="container-page h-18 flex items-center justify-between gap-4">
+        <a href={routes.home} class="flex items-center gap-2.5 shrink-0">
+          <span
+            class="w-9 h-9 rounded-lg bg-forest text-cream flex items-center justify-center font-serif font-bold text-lg"
+            aria-hidden="true"
+          >
+            N
+          </span>
+          <div class="leading-tight">
+            <span class="block font-serif font-bold text-lg text-forest">{SITE.brandName}</span>
+            <span class="block text-[11px] uppercase tracking-wider text-muted">
+              {lang === 'ru' ? 'Деревянные юрты РК' : 'Ағаш киіз үйлер ҚР'}
+            </span>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 text-[15px] font-medium text-ink" aria-label="Primary">
+          <a href={routes.wooden} class="hover:text-forest transition-colors">{t.nav.wooden}</a>
+          <a href={routes.nauryz} class="hover:text-forest transition-colors">{t.nav.nauryz}</a>
+          <a href={routes.b2b} class="hover:text-forest transition-colors">{t.nav.b2b}</a>
+          <a href={routes.metal} class="hover:text-forest transition-colors">{t.nav.metal}</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <div class="inline-flex rounded-lg border border-border-warm bg-white p-0.5 text-xs font-semibold">
+            <a
+              href={ruPath}
+              class:list={[
+                'px-2.5 py-1 rounded-md transition-colors',
+                lang === 'ru' ? 'bg-forest text-white' : 'text-muted hover:text-ink',
+              ]}
+            >
+              RU
+            </a>
+            <a
+              href={kzPath}
+              class:list={[
+                'px-2.5 py-1 rounded-md transition-colors',
+                lang === 'kz' ? 'bg-forest text-white' : 'text-muted hover:text-ink',
+              ]}
+            >
+              KZ
+            </a>
+          </div>
+
+          <a
+            href={`tel:${SITE.phoneHref}`}
+            class="hidden md:inline-block text-sm font-semibold text-forest hover:underline whitespace-nowrap"
+          >
+            {SITE.phoneDisplay}
+          </a>
+
+          <a
+            href={getWhatsAppUrl(waDefaultMsg)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center rounded-lg bg-forest px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-hover transition-colors whitespace-nowrap"
+          >
+            {t.nav.calc}
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:hidden border-t border-border-warm/70 bg-cream-deep/40">
+        <div class="container-page py-2 flex items-center gap-4 overflow-x-auto text-sm font-medium text-ink whitespace-nowrap">
+          <a href={routes.wooden} class="hover:text-forest">{t.nav.wooden}</a>
+          <a href={routes.nauryz} class="hover:text-forest">{t.nav.nauryz}</a>
+          <a href={routes.b2b} class="hover:text-forest">{t.nav.b2b}</a>
+          <a href={routes.metal} class="hover:text-forest">{t.nav.metal}</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="bg-forest text-cream/90 mt-14">
+      <div class="container-page py-10 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
+        <div class="md:col-span-1">
+          <a href={routes.home} class="font-serif text-xl font-bold text-white">{SITE.brandName}</a>
+          <p class="mt-3 text-cream/75 leading-relaxed">{t.footer.desc}</p>
+        </div>
+
+        <div>
+          <p class="font-semibold text-white mb-3">{t.footer.navTitle}</p>
+          <ul class="space-y-2 text-cream/80">
+            <li><a href={routes.wooden} class="hover:text-white">{t.nav.wooden}</a></li>
+            <li><a href={routes.nauryz} class="hover:text-white">{t.nav.nauryz}</a></li>
+            <li><a href={routes.b2b} class="hover:text-white">{t.nav.b2b}</a></li>
+            <li><a href={routes.metal} class="hover:text-white">{t.nav.metal}</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="font-semibold text-white mb-3">{t.footer.citiesTitle}</p>
+          <ul class="space-y-2 text-cream/80">
+            {CITIES.map((city) => (
+              <li>
+                <a href={`${routes.cityPrefix}/${city.slug}`} class="hover:text-white">
+                  {city.name[lang]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <p class="font-semibold text-white mb-3">{t.footer.contactsTitle}</p>
+          <ul class="space-y-2 text-cream/80">
+            <li>
+              <a href={`tel:${SITE.phoneHref}`} class="font-semibold text-white hover:underline">
+                {SITE.phoneDisplay}
+              </a>
+            </li>
+            <li>
+              <a
+                href={getWhatsAppUrl(waDefaultMsg)}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:text-white underline decoration-gold-light/60"
+              >
+                WhatsApp
+              </a>
+            </li>
+            <li>
+              <a
+                href={SITE.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:text-white"
+              >
+                Instagram: {SITE.instagramHandle}
+              </a>
+            </li>
+            <li class="text-cream/70">{SITE.workingHours[lang]}</li>
+            <li class="text-cream/70">{SITE.address[lang]}</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-white/10">
+        <div class="container-page py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-cream/65">
+          <span>© {new Date().getFullYear()} {SITE.brandName}. {t.footer.rights}</span>
+          <span>{SITE.email}</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

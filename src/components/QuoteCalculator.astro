@@ -1,0 +1,130 @@
+---
+import { SITE } from '../data/site';
+import { UI } from '../data/i18n';
+import type { Lang } from '../data/catalog';
+
+interface Props {
+  lang: Lang;
+  defaultSize?: string;
+  defaultCity?: string;
+}
+
+const { lang, defaultSize = '6', defaultCity = lang === 'ru' ? 'Алматы' : 'Алматы' } = Astro.props;
+const t = UI[lang].calc;
+
+const sizes = ['5', '6', '8', '12', '16–24'];
+const cities =
+  lang === 'ru'
+    ? ['Алматы', 'Астана', 'Шымкент', 'Караганда', 'Атырау / Актау', 'Другой город РК']
+    : ['Алматы', 'Астана', 'Шымкент', 'Қарағанды', 'Атырау / Ақтау', 'Басқа қала'];
+---
+
+<section id="calculator" class="py-12 md:py-14 border-t border-border-warm">
+  <div class="container-page">
+    <div class="rounded-2xl bg-forest text-cream p-6 md:p-9">
+      <div class="max-w-2xl mb-6">
+        <p class="text-xs font-bold uppercase tracking-widest text-gold-light mb-2">{t.eyebrow}</p>
+        <h2 class="text-2xl md:text-3xl font-bold text-white">{t.title}</h2>
+        <p class="mt-2 text-base text-cream/80">{t.subtitle}</p>
+      </div>
+
+      <form
+        id="kp-form"
+        data-lang={lang}
+        data-wa={SITE.whatsappNumber}
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
+      >
+        <div>
+          <label for="kp-type" class="block text-sm font-semibold text-cream/90 mb-1.5">
+            {t.stepType}
+          </label>
+          <select
+            id="kp-type"
+            name="type"
+            class="w-full rounded-lg bg-white text-ink px-3.5 py-3 text-[15px] font-medium border border-transparent focus:outline-none focus:ring-2 focus:ring-gold-light"
+          >
+            <option value={t.typeWooden} selected>{t.typeWooden}</option>
+            <option value={t.typeMetal}>{t.typeMetal}</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="kp-size" class="block text-sm font-semibold text-cream/90 mb-1.5">
+            {t.stepSize}
+          </label>
+          <select
+            id="kp-size"
+            name="size"
+            class="w-full rounded-lg bg-white text-ink px-3.5 py-3 text-[15px] font-medium border border-transparent focus:outline-none focus:ring-2 focus:ring-gold-light"
+          >
+            {sizes.map((s) => (
+              <option value={`${s} ${lang === 'ru' ? 'канат' : 'қанат'}`} selected={s === defaultSize}>
+                {s} {lang === 'ru' ? 'канат' : 'қанат'}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="kp-city" class="block text-sm font-semibold text-cream/90 mb-1.5">
+            {t.stepCity}
+          </label>
+          <select
+            id="kp-city"
+            name="city"
+            class="w-full rounded-lg bg-white text-ink px-3.5 py-3 text-[15px] font-medium border border-transparent focus:outline-none focus:ring-2 focus:ring-gold-light"
+          >
+            {cities.map((c) => (
+              <option value={c} selected={c === defaultCity}>{c}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="kp-payment" class="block text-sm font-semibold text-cream/90 mb-1.5">
+            {t.stepPayment}
+          </label>
+          <select
+            id="kp-payment"
+            name="payment"
+            class="w-full rounded-lg bg-white text-ink px-3.5 py-3 text-[15px] font-medium border border-transparent focus:outline-none focus:ring-2 focus:ring-gold-light"
+          >
+            <option value={t.payB2b}>{t.payB2b}</option>
+            <option value={t.payPrivate}>{t.payPrivate}</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-2 lg:col-span-4 flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center rounded-lg bg-gold px-6 py-3.5 text-base font-bold text-white hover:brightness-110 transition cursor-pointer"
+          >
+            {t.btnSubmit}
+          </button>
+          <p class="text-sm text-cream/75">{t.note}</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('kp-form') as HTMLFormElement | null;
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const lang = form.dataset.lang || 'ru';
+    const wa = form.dataset.wa || '77000000000';
+    const type = String(data.get('type') || '');
+    const size = String(data.get('size') || '');
+    const city = String(data.get('city') || '');
+    const payment = String(data.get('payment') || '');
+
+    const msg =
+      lang === 'kz'
+        ? `Сәлеметсіз бе! Nauryz Yurt киіз үйіне есеп пен КҰ сұраймын:\n• Түрі: ${type}\n• Өлшемі: ${size}\n• Қала: ${city}\n• Төлем түрі: ${payment}`
+        : `Здравствуйте! Прошу прислать расчёт стоимости и КП от Nauryz Yurt:\n• Тип: ${type}\n• Размер: ${size}\n• Город: ${city}\n• Формат: ${payment}`;
+
+    window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+  });
+</script>

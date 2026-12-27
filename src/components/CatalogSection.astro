@@ -1,0 +1,173 @@
+---
+import { WOODEN_YURTS, METAL_YURTS, type Lang } from '../data/catalog';
+import { UI, getRoutes } from '../data/i18n';
+import { getWhatsAppUrl } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI[lang].catalog;
+const routes = getRoutes(lang);
+---
+
+<section id="catalog" class="py-12 md:py-14 border-t border-border-warm">
+  <div class="container-page">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-7">
+      <div class="max-w-2xl">
+        <p class="text-xs font-bold uppercase tracking-widest text-gold mb-2">{t.eyebrow}</p>
+        <h2 class="text-2xl md:text-3xl font-bold">{t.title}</h2>
+        <p class="mt-2 text-base text-muted">{t.subtitle}</p>
+      </div>
+
+      <div class="inline-flex rounded-xl border border-border-warm bg-white p-1 self-start md:self-auto" role="tablist">
+        <button
+          type="button"
+          data-tab="wooden"
+          class="catalog-tab px-4 py-2 rounded-lg text-sm font-semibold bg-forest text-white transition-colors cursor-pointer"
+          aria-selected="true"
+        >
+          {t.tabWooden}
+        </button>
+        <button
+          type="button"
+          data-tab="metal"
+          class="catalog-tab px-4 py-2 rounded-lg text-sm font-semibold text-muted hover:text-ink transition-colors cursor-pointer"
+          aria-selected="false"
+        >
+          {t.tabMetal}
+        </button>
+      </div>
+    </div>
+
+    <div id="panel-wooden" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {WOODEN_YURTS.map((item) => {
+        const pageHref =
+          lang === 'ru' ? `/${item.ruSlug}` : `/kz/${item.kzSlug}`;
+        const waText =
+          lang === 'ru'
+            ? `Здравствуйте! Интересует деревянная юрта ${item.kanatLabel.ru} (${item.diameterM}). Подскажите стоимость и сроки.`
+            : `Сәлеметсіз бе! ${item.kanatLabel.kz} (${item.diameterM}) ағаш киіз үйі қызықтырады. Бағасы мен мерзімін айтып бересіз бе?`;
+
+        return (
+          <article class="rounded-2xl border border-border-warm bg-white overflow-hidden flex flex-col">
+            <div class="relative aspect-[16/10] bg-cream-deep overflow-hidden">
+              <img
+                src={item.image}
+                alt={`${lang === 'ru' ? 'Деревянная юрта' : 'Ағаш киіз үй'} ${item.kanatLabel[lang]}`}
+                class="w-full h-full object-cover"
+                loading="lazy"
+              />
+              {item.isPopular && (
+                <span class="absolute top-3 left-3 rounded-md bg-forest/95 px-2.5 py-1 text-xs font-semibold text-white">
+                  {t.popular}
+                </span>
+              )}
+            </div>
+
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="text-xl font-bold text-forest">{item.kanatLabel[lang]}</h3>
+                <span class="text-sm font-semibold text-gold">{item.guests[lang]}</span>
+              </div>
+
+              <p class="mt-2 text-sm text-muted leading-relaxed">{item.shortDesc[lang]}</p>
+
+              <dl class="mt-4 pt-3 border-t border-border-warm/80 grid grid-cols-2 gap-y-2 gap-x-3 text-sm">
+                <div>
+                  <dt class="text-xs text-muted">{t.diameter}</dt>
+                  <dd class="font-semibold text-ink">{item.diameterM}</dd>
+                </div>
+                <div>
+                  <dt class="text-xs text-muted">{t.area}</dt>
+                  <dd class="font-semibold text-ink">{item.areaSqm}</dd>
+                </div>
+              </dl>
+
+              <div class="mt-5 pt-3 flex items-center gap-2.5 mt-auto">
+                <a
+                  href={getWhatsAppUrl(waText)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 text-center rounded-lg bg-forest px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-forest-hover transition-colors"
+                >
+                  {t.btnQuote}
+                </a>
+                {item.hasDedicatedPage && (
+                  <a
+                    href={pageHref}
+                    class="rounded-lg border border-border-warm px-3.5 py-2.5 text-sm font-semibold text-forest hover:bg-cream transition-colors"
+                  >
+                    {t.btnDetails}
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <div id="panel-metal" class="hidden rounded-2xl border border-border-warm bg-white p-6 md:p-7">
+      <p class="text-base text-ink max-w-3xl mb-5">{t.metalIntro}</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {METAL_YURTS.map((m) => (
+          <div class="rounded-xl border border-border-warm bg-cream/60 p-4">
+            <p class="font-serif text-lg font-bold text-forest">{m.kanat}</p>
+            <p class="text-sm font-semibold text-gold mt-0.5">
+              {m.diameter} · {m.guests[lang]}
+            </p>
+            <p class="text-sm text-muted mt-2">{m.note[lang]}</p>
+          </div>
+        ))}
+      </div>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a
+          href={getWhatsAppUrl(
+            lang === 'ru'
+              ? 'Здравствуйте! Интересует расчёт на железную (каркасную) юрту.'
+              : 'Сәлеметсіз бе! Темір (қаңқалы) киіз үй бойынша есеп білгім келеді.'
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center rounded-lg bg-forest px-5 py-3 text-sm font-semibold text-white hover:bg-forest-hover transition-colors"
+        >
+          {t.metalCta}
+        </a>
+        <a
+          href={routes.metal}
+          class="inline-flex items-center justify-center rounded-lg border border-border-warm px-5 py-3 text-sm font-semibold text-forest hover:bg-cream transition-colors"
+        >
+          {t.btnDetails}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.catalog-tab');
+  const panelWooden = document.getElementById('panel-wooden');
+  const panelMetal = document.getElementById('panel-metal');
+
+  tabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      tabs.forEach((b) => {
+        const active = b.dataset.tab === target;
+        b.setAttribute('aria-selected', String(active));
+        b.classList.toggle('bg-forest', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('text-muted', !active);
+      });
+      if (target === 'metal') {
+        panelWooden?.classList.add('hidden');
+        panelMetal?.classList.remove('hidden');
+      } else {
+        panelMetal?.classList.add('hidden');
+        panelWooden?.classList.remove('hidden');
+      }
+    });
+  });
+</script>

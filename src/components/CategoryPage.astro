@@ -1,0 +1,134 @@
+---
+import Layout from '../layouts/Layout.astro';
+import QuoteCalculator from './QuoteCalculator.astro';
+import { WOODEN_YURTS, METAL_YURTS, type Lang } from '../data/catalog';
+import { getRoutes } from '../data/i18n';
+import { getWhatsAppUrl } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  ruPath: string;
+  kzPath: string;
+  seoTitle: string;
+  seoDesc: string;
+  eyebrow: string;
+  h1: string;
+  lead: string;
+  image: string;
+  bullets: string[];
+  waMsg: string;
+  showMetalList?: boolean;
+}
+
+const {
+  lang,
+  ruPath,
+  kzPath,
+  seoTitle,
+  seoDesc,
+  eyebrow,
+  h1,
+  lead,
+  image,
+  bullets,
+  waMsg,
+  showMetalList = false,
+} = Astro.props;
+
+const routes = getRoutes(lang);
+---
+
+<Layout lang={lang} title={seoTitle} description={seoDesc} ruPath={ruPath} kzPath={kzPath} ogImage={image}>
+  <section class="py-10 md:py-14">
+    <div class="container-page">
+      <nav class="text-sm text-muted mb-5">
+        <a href={routes.home} class="hover:text-forest">{lang === 'ru' ? 'Главная' : 'Басты бет'}</a>
+        <span class="mx-2">/</span>
+        <span class="text-ink font-medium">{eyebrow}</span>
+      </nav>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7">
+          <p class="text-xs font-bold uppercase tracking-widest text-gold mb-2">{eyebrow}</p>
+          <h1 class="text-3xl md:text-4xl font-bold leading-tight">{h1}</h1>
+          <p class="mt-4 text-base md:text-[17px] text-muted leading-relaxed">{lead}</p>
+
+          <ul class="mt-5 space-y-2.5 text-[15px] text-ink">
+            {bullets.map((b) => (
+              <li class="flex items-start gap-2.5">
+                <span class="mt-2 w-1.5 h-1.5 rounded-full bg-forest shrink-0"></span>
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a
+              href={getWhatsAppUrl(waMsg)}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center rounded-lg bg-forest px-5 py-3.5 text-[15px] font-semibold text-white hover:bg-forest-hover transition-colors"
+            >
+              {lang === 'ru' ? 'Запросить КП и стоимость в WhatsApp' : 'WhatsApp-қа КҰ мен бағасын сұрау'}
+            </a>
+            <a
+              href="#calculator"
+              class="inline-flex items-center justify-center rounded-lg border border-border-warm bg-white px-5 py-3.5 text-[15px] font-semibold text-forest hover:bg-cream-deep/60 transition-colors"
+            >
+              {lang === 'ru' ? 'Подобрать комплектацию' : 'Жиынтықты таңдау'}
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <img src={image} alt={h1} class="w-full aspect-[4/3] object-cover rounded-2xl border border-border-warm" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-10 border-t border-border-warm bg-white/70">
+    <div class="container-page">
+      <h2 class="text-2xl font-bold mb-6">
+        {showMetalList
+          ? lang === 'ru'
+            ? 'Доступные размеры железных юрт'
+            : 'Қолжетімді темір киіз үй өлшемдері'
+          : lang === 'ru'
+            ? 'Популярные размеры деревянных юрт'
+            : 'Танымал ағаш киіз үй өлшемдері'}
+      </h2>
+
+      {showMetalList ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {METAL_YURTS.map((m) => (
+            <div class="rounded-xl border border-border-warm bg-white p-5">
+              <p class="font-serif text-lg font-bold text-forest">{m.kanat}</p>
+              <p class="text-sm font-semibold text-gold mt-1">
+                {m.diameter} · {m.guests[lang]}
+              </p>
+              <p class="text-sm text-muted mt-2">{m.note[lang]}</p>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {WOODEN_YURTS.filter((m) => m.hasDedicatedPage).map((m) => (
+            <a
+              href={lang === 'ru' ? `/${m.ruSlug}` : `/kz/${m.kzSlug}`}
+              class="rounded-xl border border-border-warm bg-white p-5 hover:border-forest transition-colors block"
+            >
+              <p class="font-serif text-lg font-bold text-forest">{m.kanatLabel[lang]}</p>
+              <p class="text-sm font-semibold text-gold mt-1">
+                {m.diameterM} · {m.guests[lang]}
+              </p>
+              <p class="text-sm text-muted mt-2">{m.useCase[lang]}</p>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <QuoteCalculator lang={lang} />
+</Layout>

@@ -1,0 +1,200 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CatalogSection from './CatalogSection.astro';
+import QuoteCalculator from './QuoteCalculator.astro';
+import { UI, getRoutes } from '../data/i18n';
+import { CITIES } from '../data/cities';
+import { getWhatsAppUrl } from '../data/site';
+import type { Lang } from '../data/catalog';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI[lang];
+const routes = getRoutes(lang);
+
+const title =
+  lang === 'ru'
+    ? 'Nauryz Yurt — Деревянные казахские юрты для Наурыза и организаций | Доставка по РК'
+    : 'Nauryz Yurt — Наурыз бен ұйымдарға арналған ағаш киіз үйлер | ҚР бойынша жеткізу';
+
+const description =
+  lang === 'ru'
+    ? 'Производство и поставка традиционных деревянных юрт (5–24 канат) с натуральным овечьим войлоком. Договор, ЭСФ, безнал для организаций, ЖК и акиматов. Доставка по Казахстану за 1–3 дня.'
+    : '5–24 қанатты табиғи ағаш киіз үйлерді өндіру және жеткізу. Ұйымдар мен ТК үшін шарт, ЭШФ, қолма-қолсыз төлем. Қазақстан бойынша 1–3 күнде жеткізу.';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: t.faq.items.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+
+const waHeroMsg =
+  lang === 'ru'
+    ? 'Здравствуйте! Нужен расчёт стоимости и КП на деревянную юрту к Наурызу.'
+    : 'Сәлеметсіз бе! Наурызға арналған ағаш киіз үйге есеп пен КҰ керек еді.';
+---
+
+<Layout
+  lang={lang}
+  title={title}
+  description={description}
+  ruPath="/"
+  kzPath="/kz"
+  schema={faqSchema}
+>
+  <!-- 1. HERO (компактный, без лишней высоты) -->
+  <section class="py-10 md:py-14">
+    <div class="container-page grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-6">
+        <span class="inline-block rounded-full bg-cream-deep border border-border-warm px-3.5 py-1 text-xs font-semibold text-forest mb-4">
+          {t.hero.badge}
+        </span>
+        <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.15]">
+          {t.hero.title}
+        </h1>
+        <p class="mt-4 text-base md:text-[17px] text-muted leading-relaxed">
+          {t.hero.subtitle}
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href={getWhatsAppUrl(waHeroMsg)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center rounded-lg bg-forest px-5 py-3.5 text-[15px] font-semibold text-white hover:bg-forest-hover transition-colors"
+          >
+            {t.hero.ctaPrimary}
+          </a>
+          <a
+            href="#catalog"
+            class="inline-flex items-center justify-center rounded-lg border border-border-warm bg-white px-5 py-3.5 text-[15px] font-semibold text-forest hover:bg-cream-deep/60 transition-colors"
+          >
+            {t.hero.ctaSecondary}
+          </a>
+        </div>
+
+        <ul class="mt-6 pt-5 border-t border-border-warm grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm font-medium text-ink">
+          {t.hero.trust.map((item) => (
+            <li class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-gold shrink-0" aria-hidden="true"></span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="lg:col-span-6">
+        <div class="rounded-2xl overflow-hidden border border-border-warm bg-white shadow-sm">
+          <img
+            src="/images/hero-wooden-yurt.jpg"
+            alt={lang === 'ru' ? 'Традиционная деревянная казахская юрта Nauryz Yurt' : 'Nauryz Yurt дәстүрлі ағаш киіз үйі'}
+            class="w-full aspect-[16/11] object-cover"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. КОМПАКТНЫЙ КАТАЛОГ (Деревянные в фокусе + вкладка Железные) -->
+  <CatalogSection lang={lang} />
+
+  <!-- 3. КАЧЕСТВО ДЕРЕВА + ДЛЯ ОРГАНИЗАЦИЙ И НАУРЫЗА (2 колонки, ёмко) -->
+  <section class="py-12 md:py-14 border-t border-border-warm bg-white/70">
+    <div class="container-page">
+      <div class="max-w-2xl mb-7">
+        <p class="text-xs font-bold uppercase tracking-widest text-gold mb-2">{t.b2b.eyebrow}</p>
+        <h2 class="text-2xl md:text-3xl font-bold">{t.b2b.title}</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="rounded-2xl border border-border-warm bg-white p-6">
+          <h3 class="text-xl font-bold mb-4">{t.b2b.leftTitle}</h3>
+          <ul class="space-y-3 text-[15px] text-ink">
+            {t.b2b.leftPoints.map((pt) => (
+              <li class="flex items-start gap-2.5">
+                <span class="mt-2 w-1.5 h-1.5 rounded-full bg-forest shrink-0" aria-hidden="true"></span>
+                <span>{pt}</span>
+              </li>
+            ))}
+          </ul>
+          <img
+            src="/images/interior-wooden-yurt.jpg"
+            alt={lang === 'ru' ? 'Деревянный каркас кереге и шанырак внутри юрты' : 'Ағаш кереге мен шаңырақ'}
+            class="mt-5 w-full aspect-[16/9] object-cover rounded-xl"
+            loading="lazy"
+          />
+        </div>
+
+        <div class="rounded-2xl border border-border-warm bg-white p-6 flex flex-col">
+          <h3 class="text-xl font-bold mb-4">{t.b2b.rightTitle}</h3>
+          <ul class="space-y-3 text-[15px] text-ink">
+            {t.b2b.rightPoints.map((pt) => (
+              <li class="flex items-start gap-2.5">
+                <span class="mt-2 w-1.5 h-1.5 rounded-full bg-gold shrink-0" aria-hidden="true"></span>
+                <span>{pt}</span>
+              </li>
+            ))}
+          </ul>
+          <img
+            src="/images/nauryz-event-yurt.jpg"
+            alt={lang === 'ru' ? 'Установка юрт на Наурыз и корпоративные мероприятия' : 'Наурыз мерекесіне киіз үйлер орнату'}
+            class="mt-5 w-full aspect-[16/9] object-cover rounded-xl"
+            loading="lazy"
+          />
+          <a href={routes.b2b} class="mt-4 inline-block text-sm font-semibold text-forest hover:underline">
+            {t.b2b.rightLink}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. БЫСТРЫЙ КАЛЬКУЛЯТОР КП -->
+  <QuoteCalculator lang={lang} />
+
+  <!-- 5. ГОРОДА + КОРОТКИЙ FAQ (в одном компактном финальном блоке) -->
+  <section class="py-12 md:py-14 border-t border-border-warm">
+    <div class="container-page grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-5">
+        <p class="text-xs font-bold uppercase tracking-widest text-gold mb-2">{t.delivery.eyebrow}</p>
+        <h2 class="text-2xl font-bold">{t.delivery.title}</h2>
+        <p class="mt-2 text-sm text-muted">{t.delivery.subtitle}</p>
+        <div class="mt-5 flex flex-wrap gap-2.5">
+          {CITIES.map((city) => (
+            <a
+              href={`${routes.cityPrefix}/${city.slug}`}
+              class="rounded-lg border border-border-warm bg-white px-4 py-2.5 text-sm font-semibold text-forest hover:border-forest transition-colors"
+            >
+              {city.name[lang]} · <span class="font-normal text-muted">{city.deliveryDays[lang]}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <h2 class="text-2xl font-bold mb-4">{t.faq.title}</h2>
+        <div class="space-y-3">
+          {t.faq.items.map((item) => (
+            <details class="group rounded-xl border border-border-warm bg-white p-4">
+              <summary class="cursor-pointer font-semibold text-[15px] text-forest list-none flex items-center justify-between gap-4">
+                <span>{item.q}</span>
+                <span class="text-gold font-bold text-lg leading-none group-open:rotate-45 transition-transform">+</span>
+              </summary>
+              <p class="mt-2.5 text-sm text-muted leading-relaxed">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

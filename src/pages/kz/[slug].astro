@@ -1,0 +1,15 @@
+---
+import SizePage from '../../components/SizePage.astro';
+import { WOODEN_YURTS } from '../../data/catalog';
+
+export function getStaticPaths() {
+  return WOODEN_YURTS.filter((m) => m.hasDedicatedPage).map((model) => ({
+    params: { slug: model.kzSlug },
+    props: { model },
+  }));
+}
+
+const { model } = Astro.props;
+---
+
+<SizePage lang="kz" model={model} />
